@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Khulayfi Shorts Studio — شرح المغني (٢٥٢)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Lalezar, IBM Plex Sans Arabic, Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background: #0d0811;
+      color: #f4eef7;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar for dark studio */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #140b18; }
+    ::-webkit-scrollbar-thumb { background: #41274d; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f5b963; }
+
+    /* Responsive 9:16 canvas container */
+    .phone-frame {
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(245, 185, 99, 0.2);
+      background: #150a1a;
+      position: relative;
+    }
+    @media (min-width: 1024px) {
+      .phone-frame {
+        max-width: 420px;
+      }
+    }
+    canvas#reelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    input[type="range"] {
+      accent-color: #f5b963;
+    }
+    /* Subtle pulse for active export */
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 185, 99, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 185, 99, 0); }
+    }
+    .exporting-glow {
+      animation: pulseGold 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0d0811] text-[#f4eef7]">
+
+  <!-- Top Header -->
+  <header class="w-full border-b border-white/10 bg-[#140b18]/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full border border-[#f5b963]/60 bg-[#26112e] flex items-center justify-center text-[#f5b963] font-bold text-lg shadow-inner" style="font-family: 'Amiri', serif;">خ</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Khulayfi Shorts Studio</h1>
+          <p class="text-[11px] sm:text-xs text-[#f5b963]/80">إخراج وتصدير مقاطع Reels / Shorts (1080×1920)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs bg-[#26112e] border border-white/10 text-white/80">
+          خاتمة اللعان (٣) — الدقيقة ١٤
+        </span>
+        <button id="exportBtnTop" onclick="startExport()" class="px-4 py-2 rounded-xl bg-gradient-to-l from-[#f5b963] to-[#d99136] text-[#1a0d1f] font-bold text-xs sm:text-sm shadow-lg hover:brightness-110 active:scale-95 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+          <span>تصدير WebM</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Preview Area (Left on desktop, top on mobile) -->
+    <section class="lg:col-span-5 flex flex-col items-center gap-4 lg:sticky lg:top-20">
+      <div class="phone-frame" id="frameWrapper">
+        <canvas id="reelCanvas" width="1080" height="1920"></canvas>
+        <!-- Recording Indicator Badge -->
+        <div id="recBadge" class="hidden absolute top-4 left-4 px-3 py-1 rounded-full bg-red-600/90 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg backdrop-blur">
+          <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+          <span>جارٍ التصدير...</span>
+        </div>
+      </div>
+
+      <!-- Playback Bar directly beneath canvas -->
+      <div class="w-full max-w-[420px] bg-[#180d1e] border border-white/10 rounded-2xl p-3.5 shadow-xl space-y-3">
+        <!-- Timeline Scrubber with visual zones -->
+        <div class="space-y-1.5">
+          <div class="relative w-full h-3 rounded-full bg-white/10 overflow-hidden" id="zoneBar" title="مناطق العنوان والترجمة والنقولات"></div>
+          <input id="scrubber" type="range" min="0" max="68" step="0.05" value="0" class="w-full cursor-pointer h-1.5">
+          <div class="flex justify-between text-xs text-white/60 font-mono" dir="ltr">
+            <span id="curTimeLabel">00:00.0</span>
+            <span id="durTimeLabel">01:08.0</span>
+          </div>
+        </div>
+
+        <!-- Transport Controls -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="playPauseBtn" onclick="togglePlay()" class="px-5 py-2.5 rounded-xl bg-[#f5b963] text-[#1a0d1f] font-bold text-sm hover:brightness-110 active:scale-95 transition flex items-center gap-2 shadow">
+              <span id="playIcon">▶</span>
+              <span id="playText">تشغيل</span>
+            </button>
+            <button onclick="restartPreview()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" title="إعادة من البداية">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 1118.36 5.64L20 7"/></svg>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-white/60">السرعة:</span>
+            <select id="speedSelect" onchange="changeSpeed(this.value)" class="bg-[#26142e] border border-white/15 rounded-lg px-2 py-1.5 text-white font-mono outline-none">
+              <option value="1.00" selected>1.00x</option>
+              <option value="1.03">1.03x</option>
+              <option value="1.05">1.05x</option>
+              <option value="1.08">1.08x</option>
+              <option value="1.10">1.10x</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Panel (Right on desktop, bottom on mobile) -->
+    <section class="lg:col-span-7 space-y-4">
+
+      <!-- Toast / Status Message Box (no alert()) -->
+      <div id="statusToast" class="hidden rounded-2xl border border-[#f5b963]/40 bg-[#26142e] p-3.5 text-sm text-[#f5b963] flex items-center justify-between gap-3">
+        <span id="statusToastText">جاهز للمعاينة والتصدير</span>
+        <button onclick="hideToast()" class="text-white/60 hover:text-white text-xs px-2 py-1">إغلاق</button>
+      </div>
+
+      <!-- 1. Audio Upload & Trim Card -->
+      <div class="bg-[#180d1e] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-[#f5b963]/20 text-[#f5b963] flex items-center justify-center text-xs">١</span>
+              الملف الصوتي وقصّ المقطع
+            </h2>
+            <p class="text-xs text-white/60 mt-0.5">ارفع ملف الدرس (.m4a / .mp3 / .wav) — يعمل المعاين بصمت أيضًا إن لم ترفعه بعد.</p>
+          </div>
+          <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-[#f5b963]/40 text-[#f5b963] font-bold text-xs sm:text-sm transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0L8 8m4-4l4 4"/></svg>
+            <span id="audioFileLabel">رفع ملف الصوت</span>
+            <input id="audioInput" type="file" accept=".m4a,.mp3,.wav,audio/*" class="hidden">
+          </label>
+        </div>
+
+        <div id="audioMetaInfo" class="hidden text-xs bg-emerald-950/50 border border-emerald-500/30 text-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between">
+          <span id="audioFileName"></span>
+          <span id="audioTotalDur" class="font-mono"></span>
+        </div>
+
+        <!-- Trim Start / End Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div class="bg-[#120917] border border-white/10 rounded-xl p-3 space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-white/70">بداية القص (Start)</span>
+              <span id="trimStartMMSS" class="font-mono text-[#f5b963] font-bold">13:50.0</span>
+            </div>
+            <input id="trimStart" type="number" step="0.1" value="830" oninput="updateTrim()" class="w-full bg-[#1e1026] border border-white/15 rounded-lg px-3 py-1.5 text-sm font-mono text-white outline-none focus:border-[#f5b963]">
+            <div class="grid grid-cols-4 gap-1.5 text-xs font-mono" dir="ltr">
+              <button onclick="nudgeTrim('start', -1)" class="py-1 rounded bg-white/10 hover:bg-white/20">-1s</button>
+              <button onclick="nudgeTrim('start', -0.1)" class="py-1 rounded bg-white/10 hover:bg-white/20">-0.1</button>
+              <button onclick="nudgeTrim('start', 0.1)" class="py-1 rounded bg-white/10 hover:bg-white/20">+0.1</button>
+              <button onclick="nudgeTrim('start', 1)" class="py-1 rounded bg-white/10 hover:bg-white/20">+1s</button>
+            </div>
+          </div>
+
+          <div class="bg-[#120917] border border-white/10 rounded-xl p-3 space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-white/70">نهاية القص (End)</span>
+              <span id="trimEndMMSS" class="font-mono text-[#f5b963] font-bold">15:25.0</span>
+            </div>
+            <input id="trimEnd" type="number" step="0.1" value="925" oninput="updateTrim()" class="w-full bg-[#1e1026] border border-white/15 rounded-lg px-3 py-1.5 text-sm font-mono text-white outline-none focus:border-[#f5b963]">
+            <div class="grid grid-cols-4 gap-1.5 text-xs font-mono" dir="ltr">
+              <button onclick="nudgeTrim('end', -1)" class="py-1 rounded bg-white/10 hover:bg-white/20">-1s</button>
+              <button onclick="nudgeTrim('end', -0.1)" class="py-1 rounded bg-white/10 hover:bg-white/20">-0.1</button>
+              <button onclick="nudgeTrim('end', 0.1)" class="py-1 rounded bg-white/10 hover:bg-white/20">+0.1</button>
+              <button onclick="nudgeTrim('end', 1)" class="py-1 rounded bg-white/10 hover:bg-white/20">+1s</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Export Progress Card -->
+      <div id="exportCard" class="hidden bg-[#180d1e] border border-[#f5b963]/40 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl exporting-glow">
+        <div class="flex items-center justify-between text-sm font-bold">
+          <span class="text-[#f5b963]">جارٍ تسجيل وتصدير الفيديو (WebM 1080×1920)...</span>
+          <span id="exportPct" class="font-mono text-white">0%</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden">
+          <div id="exportProgressBar" class="h-full bg-gradient-to-l from-[#f5b963] to-[#e05252] transition-all duration-150" style="width: 0%"></div>
+        </div>
+        <p class="text-xs text-white/60">يرجى إبقاء هذه الصفحة مفتوحة حتى يكتمل التحميل التلقائي لملف <code class="text-[#f5b963]">Short_AbiHanifa_252.webm</code>.</p>
+      </div>
+
+      <!-- 3. Quick Design & Theme Switcher -->
+      <div class="bg-[#180d1e] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#f5b963]/20 text-[#f5b963] flex items-center justify-center text-xs">٢</span>
+            الشعار والسمة البصرية المتناسقة (6 ثيمات)
+          </h2>
+          <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-[#f5b963]/15 hover:bg-[#f5b963]/25 border border-[#f5b963]/50 text-[#f5b963] font-bold text-xs transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span id="logoUploadLabel">رفع الشعار الأصلي (image_e4e4f5.jpg)</span>
+            <input id="logoInput" type="file" accept="image/*" class="hidden">
+          </label>
+        </div>
+
+        <!-- 6 One-Click Harmonized Theme Cards -->
+        <div id="themeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-white/10">
+          <label class="flex items-center gap-2 text-xs text-white/80 cursor-pointer select-none">
+            <input id="harmonizeLogoToggle" type="checkbox" onchange="toggleLogoHarmonize(this.checked)" class="w-4 h-4 accent-[#f5b963] rounded">
+            <span>تغيير ألوان الشعار مع الثيم (أوقفه ليبقى الشعار الأصلي كما هو)</span>
+          </label>
+          <div class="flex items-center gap-2 text-xs text-white/80">
+            <span>تكبير الشعار داخل الختم:</span>
+            <input id="logoZoomInput" type="range" min="1.0" max="1.6" step="0.05" value="1.12" oninput="changeLogoZoom(this.value)" class="w-24">
+            <span id="logoZoomVal" class="font-mono text-[#f5b963]">1.12x</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="applyTitlePreset(0)" class="px-3 py-1.5 rounded-lg bg-[#f5b963]/15 border border-[#f5b963]/40 text-[#f5b963] text-xs font-bold hover:bg-[#f5b963]/25 transition">العنوان الأساسي</button>
+            <button onclick="applyTitlePreset(1)" class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-white text-xs font-bold hover:bg-white/20 transition">العنوان البديل</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Collapsible Editor Panel -->
+      <details class="bg-[#180d1e] border border-white/10 rounded-2xl shadow-xl group" open>
+        <summary class="cursor-pointer list-none p-4 sm:p-5 flex items-center justify-between font-bold text-white select-none">
+          <span class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#f5b963]/20 text-[#f5b963] flex items-center justify-center text-xs">٣</span>
+            تعديل النصوص والتوقيت
+          </span>
+          <span class="text-xs text-[#f5b963] group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="px-4 sm:px-5 pb-5 space-y-4 border-t border-white/10 pt-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="text-xs text-white/70">سطر اسم الدرس ورقمه</label>
+              <input id="lessonLineInput" type="text" value="شرح المغني — الدرس (٢٥٢)" oninput="syncTextInputs()" class="w-full bg-[#120917] border border-white/15 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#f5b963]">
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs text-white/70">اسم الشيخ</label>
+              <input id="sheikhNameInput" type="text" value="الشيخ عبد الله بن فهد الخليفي" oninput="syncTextInputs()" class="w-full bg-[#120917] border border-white/15 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#f5b963]">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="text-xs text-white/70">العنوان — السطر الأول (أبيض)</label>
+              <input id="titleLine1Input" type="text" value="فرعٌ لأبي حنيفة" oninput="syncTextInputs()" class="w-full bg-[#120917] border border-white/15 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#f5b963]">
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs text-white/70">العنوان — السطر الثاني (ذهبي)</label>
+              <input id="titleLine2Input" type="text" value="استغلّه الملاحدة!" oninput="syncTextInputs()" class="w-full bg-[#120917] border border-white/15 rounded-xl px-3 py-2 text-sm text-[#f5b963] outline-none focus:border-[#f5b963]">
+            </div>
+          </div>
+
+          <!-- Jump to Segments Table -->
+          <div class="space-y-2 pt-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white/80">الفقرات والصفحات المحقونة (اضغط للانتقال الفوري)</span>
+              <span class="text-[11px] text-white/50">18 فقرة (0–68 ث)</span>
+            </div>
+            <div id="segmentsList" class="max-h-64 overflow-y-auto space-y-1.5 pl-1"></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Big Primary Export CTA for Mobile -->
+      <button id="exportBtnMain" onclick="startExport()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-[#f5b963] to-[#d99136] text-[#1a0d1f] font-bold text-base shadow-xl hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+        <span>تصدير الفيديو النهائي (WebM 1080×1920)</span>
+      </button>
+
+    </section>
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 py-4 text-center text-[11px] text-white/40">
+    تصميم ذاتي العمل داخل المتصفح — قاعدة العنصر الواحد على الشاشة (عنوان / ترجمة / نقولات كتب)
+  </footer>
+
+  <!-- Hidden HTML Audio Element -->
+  <audio id="audioEl" crossorigin="anonymous" preload="auto"></audio>
+
+  <script>
+    // =========================================================================
+    //  KHULAYFI SHORTS STUDIO — DATA & APPROVED DESIGN CONSTANTS
+    // =========================================================================
+    const CW = 1080;
+    const CH = 1920;
+    const FPS = 30;
+    const OPTICAL_Y = 850;
+    const DURATION = 68.0; // relative seconds of the clip
+
+    const TITLE_PRESETS = [
+      { l1: "فرعٌ لأبي حنيفة", l2: "استغلّه الملاحدة!" },
+      { l1: "غاب زوجها ثم عاد", l2: "لمن يكون الأولاد؟" }
+    ];
+
+    const THEMES = {
+      petrol_amber: {
+        name: "بترولي وذهبي",
+        mood: "المسائل الفقهية والردود (يطابق الشعار الأصلي)",
+        pattern: "arches",
+        c1: "#062a33", c2: "#0a3f4d", c3: "#03171d",
+        beam: "rgba(245, 196, 81, 0.09)",
+        patternColor: "rgba(245, 196, 81, 0.16)",
+        accent: "#f5c451", red: "#e05252",
+        sealFilter: "none",
+        sealBg: "#062a33"
+      },
+      ink_silver: {
+        name: "كحلي وفضي",
+        mood: "وقار وتحقيقات أصولية",
+        pattern: "slats",
+        c1: "#111827", c2: "#1e293b", c3: "#090d16",
+        beam: "rgba(226, 232, 240, 0.075)",
+        patternColor: "rgba(203, 213, 225, 0.14)",
+        accent: "#e2e8f0", red: "#f87171",
+        sealFilter: "saturate(0.32) brightness(1.08) hue-rotate(10deg)",
+        sealBg: "#111827"
+      },
+      olive_gold: {
+        name: "زيتوني وذهبي",
+        mood: "تاريخ وسيرة وآثار",
+        pattern: "honeycomb",
+        c1: "#1a2112", c2: "#28331a", c3: "#0f140a",
+        beam: "rgba(235, 196, 102, 0.085)",
+        patternColor: "rgba(235, 196, 102, 0.16)",
+        accent: "#ebc466", red: "#e05252",
+        sealFilter: "hue-rotate(-78deg) saturate(0.95) brightness(0.98)",
+        sealBg: "#1a2112"
+      },
+      plum_dawn: {
+        name: "برقوقي وفجري",
+        mood: "نقاشات وتأملات فكرية",
+        pattern: "octagon",
+        c1: "#211028", c2: "#33183d", c3: "#130818",
+        beam: "rgba(245, 185, 99, 0.085)",
+        patternColor: "rgba(245, 185, 99, 0.16)",
+        accent: "#f5b963", red: "#e05252",
+        sealFilter: "hue-rotate(92deg) saturate(0.85) brightness(0.98)",
+        sealBg: "#211028"
+      },
+      clay_rose: {
+        name: "طيني ونحاسي",
+        mood: "أخلاق وتزكية ومواعظ",
+        pattern: "arches",
+        c1: "#2b1614", c2: "#3f201d", c3: "#170b0a",
+        beam: "rgba(244, 178, 134, 0.09)",
+        patternColor: "rgba(244, 178, 134, 0.16)",
+        accent: "#f4b286", red: "#ff6b6b",
+        sealFilter: "hue-rotate(175deg) saturate(0.8) brightness(1.02)",
+        sealBg: "#2b1614"
+      },
+      emerald_mint: {
+        name: "زمردي ونعناعي",
+        mood: "تفاؤل وآيات قرآنية",
+        pattern: "slats",
+        c1: "#08241d", c2: "#0e382d", c3: "#041410",
+        beam: "rgba(134, 239, 172, 0.08)",
+        patternColor: "rgba(134, 239, 172, 0.15)",
+        accent: "#9be7b7", red: "#f87171",
+        sealFilter: "hue-rotate(-25deg) saturate(0.95) brightness(1.04)",
+        sealBg: "#08241d"
+      }
+    };
+
+    // Pre-loaded structured timeline (Strictly "One thing on screen at a time")
+    // Markup: *word = accent gold, !word = defect/opponent red
+    const SEGMENTS = [
+      { id: 1, type: "title", t0: 0.0, t1: 1.3 },
+      { id: 2, type: "caption", t0: 1.4, t1: 5.0, text: "فإن غاب عن *زوجته *سنين" },
+      { id: 3, type: "caption", t0: 5.0, t1: 8.5, text: "فبلغتها وفاته *فاعتدت وتزوجت" },
+      { id: 4, type: "caption", t0: 8.5, t1: 12.0, text: "وأولدها الثاني *أولادًا" },
+      { id: 5, type: "caption", t0: 12.0, t1: 15.5, text: "ثم قدم *الأول !فسخ نكاح الثاني" },
+      { id: 6, type: "caption", t0: 15.5, t1: 19.0, text: "والأولاد *للثاني لأنهم على فراشه" },
+      { id: 7, type: "caption", t0: 19.0, t1: 23.0, text: "هذه مسألة من !أغرب المسائل" },
+      {
+        id: 8, type: "book", t0: 23.0, t1: 27.0,
+        hlStart: 24.1, hlEnd: 26.6, tilt: -1.15,
+        who: "ابن قدامة رحمه الله",
+        book: "المغني لابن قدامة",
+        page: "كتاب اللعان",
+        text: "روي ذلك عن علي وهو قول الثوري ومالك والشافعي... [[إلا أبا حنيفة قال: الولد للأول لأنه صاحب الفراش]]."
+      },
+      { id: 9, type: "caption", t0: 27.0, t1: 31.0, text: "هذه المسألة أخذها !الملاحدة" },
+      { id: 10, type: "caption", t0: 31.0, t1: 34.5, text: "!والطاعنون في السنة" },
+      { id: 11, type: "caption", t0: 34.5, t1: 38.5, text: "وقالوا: انظروا ما يقول *أبو *حنيفة" },
+      { id: 12, type: "caption", t0: 38.5, t1: 43.0, text: "وهذا قول *أبي *حنيفة وحده" },
+      { id: 13, type: "caption", t0: 43.0, t1: 47.0, text: "وقد *خالفه كل الناس" },
+      {
+        id: 14, type: "book", t0: 47.0, t1: 51.5,
+        hlStart: 48.2, hlEnd: 51.0, tilt: 1.15,
+        who: "صاحب مجمع الضمانات",
+        book: "مجمع الضمانات",
+        page: "فقه الحنفية",
+        text: "ذكر صاحب مجمع الضمانات من الحنفية [[أن أبا حنيفة تراجع عن هذا القول]]."
+      },
+      { id: 15, type: "caption", t0: 51.5, t1: 56.0, text: "وحتى *الحنفية الآن ما يقولون به" },
+      { id: 16, type: "caption", t0: 56.0, t1: 60.0, text: "فكيف يُحتج على !أهل !السنة" },
+      { id: 17, type: "caption", t0: 60.0, t1: 64.0, text: "بقولٍ !غريب !تُرجع عنه؟" },
+      { id: 18, type: "caption", t0: 64.0, t1: 68.0, text: "والحمد لله الذي عافانا" }
+    ];
+
+    // Pre-process caption word timings weighted by character length
+    function parseCaptionWords(seg) {
+      const raw = seg.text.split(/\s+/).filter(Boolean);
+      const words = raw.map(w => {
+        let colorType = "normal";
+        let clean = w;
+        if (w.startsWith("!")) { colorType = "red"; clean = w.slice(1); }
+        else if (w.startsWith("*")) { colorType = "accent"; clean = w.slice(1); }
+        return { text: clean, colorType, weight: Math.max(2, clean.length) };
+      });
+      const totalW = words.reduce((s, w) => s + w.weight, 0);
+      const span = Math.max(0.1, (seg.t1 - seg.t0) - 0.12);
+      let acc = seg.t0;
+      words.forEach(w => {
+        w.t0 = acc;
+        acc += (w.weight / totalW) * span;
+        w.t1 = acc;
+      });
+      seg.words = words;
+    }
+    SEGMENTS.filter(s => s.type === "caption").forEach(parseCaptionWords);
+
+    // =========================================================================
+    //  STATE
+    // =========================================================================
+    const canvas = document.getElementById("reelCanvas");
+    const ctx = canvas.getContext("2d");
+    const audioEl = document.getElementById("audioEl");
+
+    const state = {
+      t: 0,
+      isPlaying: false,
+      isExporting: false,
+      speed: 1.0,
+      trimStart: 830.0,
+      trimEnd: 925.0,
+      hasAudio: false,
+      themeKey: "petrol_amber",
+      pattern: "arches",
+      harmonizeLogo: false,
+      logoZoom: 1.12,
+      logoImg: null,
+      sheikhName: "الشيخ عبد الله بن فهد الخليفي",
+      lessonLine: "شرح المغني — الدرس (٢٥٢)",
+      title1: TITLE_PRESETS[0].l1,
+      title2: TITLE_PRESETS[0].l2,
+      lastFrameTs: 0,
+      audioCtx: null,
+      mediaSource: null,
+      audioDest: null
+    };
+    function changeTheme(key) {
+      const th = THEMES[key];
+      if (!th) return;
+      state.themeKey = key;
+      state.pattern = th.pattern;
+      buildThemeGrid();
+      renderFrame(state.t);
+    }
+
+    function toggleLogoHarmonize(checked) {
+      state.harmonizeLogo = checked;
+      renderFrame(state.t);
+    }
+
+    function changeLogoZoom(val) {
+      state.logoZoom = parseFloat(val) || 1.12;
+      const lbl = document.getElementById("logoZoomVal");
+      if (lbl) lbl.textContent = `${state.logoZoom.toFixed(2)}x`;
+      renderFrame(state.t);
+    }
+
+    function buildThemeGrid() {
+      const grid = document.getElementById("themeGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      Object.entries(THEMES).forEach(([key, th]) => {
+        const active = state.themeKey === key;
+        const btn = document.createElement("button");
+        btn.onclick = () => changeTheme(key);
+        btn.className = `text-right p-2.5 rounded-xl border transition flex flex-col gap-1 ${
+          active
+            ? "bg-[#26142e] border-[#f5b963] shadow-lg ring-1 ring-[#f5b963]/50"
+            : "bg-[#120917] border-white/10 hover:border-white/30"
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-xs font-bold text-white">${th.name}</span>
+            <span class="flex items-center -space-x-1 space-x-reverse">
+              <span class="w-4 h-4 rounded-full border border-white/30" style="background:${th.c2}"></span>
+              <span class="w-4 h-4 rounded-full border border-white/30" style="background:${th.accent}"></span>
+            </span>
+          </div>
+          <span class="text-[10px] text-white/60 leading-tight">${th.mood}</span>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    // Logo Upload Handler
+    document.getElementById("logoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.logoImg = img;
+          document.getElementById("logoUploadLabel").textContent = "تغيير الشعار";
+          showToast("تم رفع الشعار الأصلي وسيُعرض كما هو بألوانه الأصلية دون تغيير.");
+          renderFrame(state.t);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Subtle drifting light dust particles
+    const PARTICLES = Array.from({ length: 28 }, () => ({
+      x: Math.random() * CW,
+      y: Math.random() * CH,
+      r: 1.5 + Math.random() * 2.5,
+      speedY: 12 + Math.random() * 18,
+      alpha: 0.12 + Math.random() * 0.25
+    }));
+
+    function fmtTime(sec) {
+      const s = Math.max(0, sec || 0);
+      const m = Math.floor(s / 60);
+      const rem = (s % 60).toFixed(1).padStart(4, "0");
+      return `${String(m).padStart(2, "0")}:${rem}`;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("statusToast");
+      const txt = document.getElementById("statusToastText");
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function hideToast() {
+      const box = document.getElementById("statusToast");
+      if (box) box.classList.add("hidden");
+    }
+
+    function buildTimelineZones() {
+      const bar = document.getElementById("zoneBar");
+      if (!bar) return;
+      bar.innerHTML = "";
+      SEGMENTS.forEach(seg => {
+        const left = (seg.t0 / DURATION) * 100;
+        const width = ((seg.t1 - seg.t0) / DURATION) * 100;
+        const div = document.createElement("div");
+        div.style.cssText = `position:absolute;top:0;bottom:0;right:${left}%;width:${width}%;`;
+        div.className = seg.type === "title"
+          ? "bg-[#f5b963]"
+          : seg.type === "book"
+          ? "bg-amber-200/80"
+          : "bg-white/25";
+        bar.appendChild(div);
+      });
+    }
+
+    function buildSegmentsList() {
+      const list = document.getElementById("segmentsList");
+      list.innerHTML = "";
+      SEGMENTS.forEach(seg => {
+        const btn = document.createElement("button");
+        btn.className = "w-full text-right px-3 py-2 rounded-xl bg-[#120917] hover:bg-[#24132d] border border-white/5 flex items-center justify-between gap-2 text-xs transition";
+        btn.onclick = () => seekTo(seg.t0 + 0.05);
+        const badge = seg.type === "title"
+          ? `<span class="px-2 py-0.5 rounded bg-[#f5b963]/20 text-[#f5b963] font-bold">عنوان</span>`
+          : seg.type === "book"
+          ? `<span class="px-2 py-0.5 rounded bg-amber-100/20 text-amber-200 font-bold">نقل كتاب</span>`
+          : `<span class="px-2 py-0.5 rounded bg-white/10 text-white/70">ترجمة</span>`;
+        const label = seg.type === "title"
+          ? `${state.title1} — ${state.title2}`
+          : seg.type === "book"
+          ? `${seg.book}`
+          : seg.text.replace(/[*!]/g, "");
+        btn.innerHTML = `<div class="flex items-center gap-2 truncate">${badge}<span class="truncate text-white/90">${label}</span></div><span class="font-mono text-white/50 shrink-0" dir="ltr">${seg.t0.toFixed(1)}s</span>`;
+        list.appendChild(btn);
+      });
+    }
+
+    // Audio Upload
+    document.getElementById("audioInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      audioEl.src = url;
+      state.hasAudio = true;
+      document.getElementById("audioFileLabel").textContent = "تغيير الملف الصوتي";
+      document.getElementById("audioFileName").textContent = `تم تحميل: ${file.name}`;
+      document.getElementById("audioMetaInfo").classList.remove("hidden");
+      audioEl.addEventListener("loadedmetadata", () => {
+        document.getElementById("audioTotalDur").textContent = `المدة الكلية: ${fmtTime(audioEl.duration)}`;
+        showToast("تم ربط ملف الصوت بنجاح. تأكد من وقت البداية والنهاية ثم اضغط تشغيل.");
+      }, { once: true });
+    });
+
+    function updateTrim() {
+      const s = parseFloat(document.getElementById("trimStart").value) || 0;
+      const e = parseFloat(document.getElementById("trimEnd").value) || s + 68;
+      state.trimStart = Math.max(0, s);
+      state.trimEnd = Math.max(state.trimStart + 1, e);
+      document.getElementById("trimStartMMSS").textContent = fmtTime(state.trimStart);
+      document.getElementById("trimEndMMSS").textContent = fmtTime(state.trimEnd);
+    }
+
+    function nudgeTrim(which, delta) {
+      const el = document.getElementById(which === "start" ? "trimStart" : "trimEnd");
+      el.value = Math.max(0, (parseFloat(el.value) || 0) + delta).toFixed(1);
+      updateTrim();
+    }
+
+    function changeSpeed(val) {
+      state.speed = parseFloat(val) || 1.0;
+      audioEl.playbackRate = state.speed;
+    }
+
+    function applyTitlePreset(idx) {
+      const p = TITLE_PRESETS[idx];
+      state.title1 = p.l1;
+      state.title2 = p.l2;
+      document.getElementById("titleLine1Input").value = p.l1;
+      document.getElementById("titleLine2Input").value = p.l2;
+      buildSegmentsList();
+      seekTo(0);
+    }
+
+    function syncTextInputs() {
+      state.lessonLine = document.getElementById("lessonLineInput").value;
+      state.sheikhName = document.getElementById("sheikhNameInput").value;
+      state.title1 = document.getElementById("titleLine1Input").value;
+      state.title2 = document.getElementById("titleLine2Input").value;
+      renderFrame(state.t);
+    }
+
+    // Scrubber
+    const scrubber = document.getElementById("scrubber");
+    scrubber.addEventListener("input", () => seekTo(parseFloat(scrubber.value)));
+
+    function seekTo(sec) {
+      state.t = Math.max(0, Math.min(DURATION, sec));
+      scrubber.value = state.t;
+      document.getElementById("curTimeLabel").textContent = fmtTime(state.t);
+      if (state.hasAudio && audioEl.readyState >= 1) {
+        try { audioEl.currentTime = state.trimStart + state.t; } catch (_) {}
+      }
+      renderFrame(state.t);
+    }
+
+    function restartPreview() {
+      seekTo(0);
+      if (!state.isPlaying) togglePlay();
+    }
+
+    function togglePlay() {
+      if (state.isExporting) return;
+      state.isPlaying = !state.isPlaying;
+      document.getElementById("playIcon").textContent = state.isPlaying ? "⏸" : "▶";
+      document.getElementById("playText").textContent = state.isPlaying ? "إيقاف" : "تشغيل";
+
+      if (state.isPlaying) {
+        if (state.t >= DURATION - 0.05) state.t = 0;
+        if (state.hasAudio) {
+          audioEl.playbackRate = state.speed;
+          try { audioEl.currentTime = state.trimStart + state.t; } catch (_) {}
+          audioEl.play().catch(() => {});
+        }
+        state.lastFrameTs = performance.now();
+        requestAnimationFrame(loop);
+      } else {
+        if (state.hasAudio) audioEl.pause();
+      }
+    }
+
+    function loop(ts) {
+      if (!state.isPlaying) return;
+      const dt = Math.min(0.1, (ts - state.lastFrameTs) / 1000);
+      state.lastFrameTs = ts;
+      state.t += dt * state.speed;
+
+      if (state.t >= DURATION) {
+        state.t = DURATION;
+        state.isPlaying = false;
+        if (state.hasAudio) audioEl.pause();
+        document.getElementById("playIcon").textContent = "▶";
+        document.getElementById("playText").textContent = "تشغيل";
+      }
+
+      scrubber.value = state.t;
+      document.getElementById("curTimeLabel").textContent = fmtTime(state.t);
+      renderFrame(state.t);
+
+      if (state.isPlaying) requestAnimationFrame(loop);
+    }
+
+    // =========================================================================
+    //  CANVAS RENDERING ENGINE (1080 x 1920)
+    // =========================================================================
+    function renderFrame(t) {
+      const th = THEMES[state.themeKey];
+
+      // 1. Background Gradient
+      const grad = ctx.createLinearGradient(0, 0, CW * 0.4, CH);
+      grad.addColorStop(0, th.c1);
+      grad.addColorStop(0.55, th.c2);
+      grad.addColorStop(1, th.c3);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, CW, CH);
+
+      // 2. Drifting Diagonal Warm Light Beams
+      ctx.save();
+      const drift = Math.sin(t * 0.25) * 65;
+      for (let i = 0; i < 3; i++) {
+        const bx = 80 + i * 320 + drift;
+        const beamGrad = ctx.createLinearGradient(bx, 0, bx + 260, CH * 0.85);
+        beamGrad.addColorStop(0, th.beam);
+        beamGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(bx, 0);
+        ctx.lineTo(bx + 210, 0);
+        ctx.lineTo(bx + 620, CH);
+        ctx.lineTo(bx + 360, CH);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Geometric Islamic Architectural Window Pattern (NO crosses / NO hexagrams)
+      drawArchitecturalPattern(t, th.patternColor);
+
+      // 4. Subtle drifting light dust
+      ctx.save();
+      PARTICLES.forEach(p => {
+        const py = (p.y - t * p.speedY + CH * 4) % CH;
+        ctx.fillStyle = `rgba(245, 185, 99, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // 5. Soft radial vignette for legibility
+      const vig = ctx.createRadialGradient(CW / 2, OPTICAL_Y, 260, CW / 2, CH / 2, 1180);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(8, 3, 12, 0.52)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, CW, CH);
+
+      // 6. Top Lockup (Always visible throughout)
+      drawTopLockup(th);
+
+      // 7. STRICTLY "ONE THING ON SCREEN AT A TIME"
+      const active = SEGMENTS.find(s => t >= s.t0 && t < s.t1);
+      if (active) {
+        if (active.type === "title") {
+          drawTitleScreen(th);
+        } else if (active.type === "caption") {
+          drawCaptionPhrase(active, t, th);
+        } else if (active.type === "book") {
+          drawBookPage(active, t, th);
+        }
+      }
+    }
+
+    function drawArchitecturalPattern(t, strokeColor) {
+      ctx.save();
+      const shiftY = (t * 8) % 160;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2.5;
+      ctx.translate(0, -160 + shiftY);
+
+      if (state.pattern === "arches") {
+        // Islamic pointed arches & vertical slats
+        const cols = 4;
+        const w = CW / cols;
+        for (let r = 0; r < 6; r++) {
+          const y0 = r * 420;
+          for (let c = 0; c < cols; c++) {
+            const x0 = c * w + (r % 2 ? w * 0.5 : 0);
+            ctx.beginPath();
+            ctx.moveTo(x0, y0 + 360);
+            ctx.lineTo(x0, y0 + 160);
+            ctx.quadraticCurveTo(x0, y0 + 40, x0 + w * 0.44, y0);
+            ctx.quadraticCurveTo(x0 + w * 0.88, y0 + 40, x0 + w * 0.88, y0 + 160);
+            ctx.lineTo(x0 + w * 0.88, y0 + 360);
+            ctx.stroke();
+
+            // Inner vertical slats (non-crossing)
+            ctx.globalAlpha = 0.45;
+            for (let s = 1; s <= 2; s++) {
+              const sx = x0 + (w * 0.88 * s) / 3;
+              ctx.beginPath();
+              ctx.moveTo(sx, y0 + 95);
+              ctx.lineTo(sx, y0 + 360);
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+          }
+        }
+      } else if (state.pattern === "slats") {
+        for (let x = -200; x < CW + 400; x += 68) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x - 320, CH + 400);
+          ctx.stroke();
+        }
+      } else if (state.pattern === "honeycomb") {
+        const size = 90;
+        const dx = size * 1.5;
+        const dy = size * Math.sqrt(3);
+        for (let row = -1; row < 15; row++) {
+          for (let col = -1; col < 10; col++) {
+            const cx = col * dx;
+            const cy = row * dy + (col % 2 ? dy / 2 : 0);
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (Math.PI / 3) * i;
+              const px = cx + size * 0.88 * Math.cos(a);
+              const py = cy + size * 0.88 * Math.sin(a);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      } else {
+        // Octagon tile lattice (no star/cross intersection)
+        const step = 180;
+        for (let y = 0; y < CH + step * 2; y += step) {
+          for (let x = 0; x < CW + step; x += step) {
+            const r = 68;
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+              const a = (Math.PI / 4) * i + Math.PI / 8;
+              const px = x + r * Math.cos(a);
+              const py = y + r * Math.sin(a);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawTopLockup(th) {
+      const cx = CW / 2;
+      const sealY = 170;
+      const sealD = 116;
+      const sealR = sealD / 2;
+
+      ctx.save();
+
+      // Subtle outer glow matching theme accent
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, sealY, sealR + 4, 0, Math.PI * 2);
+      ctx.shadowColor = th.accent;
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = th.sealBg || th.c1;
+      ctx.fill();
+      ctx.restore();
+
+      if (state.logoImg) {
+        // Render uploaded circular calligraphic seal cleanly clipped
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, sealY, sealR, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+
+        if (state.harmonizeLogo && th.sealFilter && th.sealFilter !== "none") {
+          ctx.filter = th.sealFilter;
+        }
+        const z = state.logoZoom || 1.22;
+        const drawD = sealD * z;
+        ctx.drawImage(state.logoImg, cx - drawD / 2, sealY - drawD / 2, drawD, drawD);
+        ctx.filter = "none";
+        ctx.restore();
+
+        // Crisp thin matching accent rim
+        ctx.beginPath();
+        ctx.arc(cx, sealY, sealR, 0, Math.PI * 2);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = th.accent;
+        ctx.stroke();
+      } else {
+        // Default built-in ornamental scalloped calligraphic seal matching the uploaded style
+        const spikes = 20;
+        ctx.save();
+        ctx.translate(cx, sealY);
+        ctx.fillStyle = th.accent;
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? sealR + 2 : sealR - 5;
+          const a = (i * Math.PI) / spikes - Math.PI / 2;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Inner dark petrol/theme disc
+        ctx.beginPath();
+        ctx.arc(0, 0, sealR - 7, 0, Math.PI * 2);
+        ctx.fillStyle = th.sealBg || th.c1;
+        ctx.fill();
+
+        // Concentric ornamental rings
+        ctx.beginPath();
+        ctx.arc(0, 0, sealR - 11, 0, Math.PI * 2);
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = th.accent;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, sealR - 15, 0, Math.PI * 2);
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = th.accent;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Stylized calligraphic emblem "عبد الله الخليفي" inside seal
+        ctx.fillStyle = th.accent;
+        ctx.font = "700 22px 'Amiri', serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("عبد الله", 0, -10);
+        ctx.font = "700 20px 'Amiri', serif";
+        ctx.fillText("الخليفي", 0, 14);
+        ctx.restore();
+      }
+
+      // Sheikh Name (36px)
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 36px 'IBM Plex Sans Arabic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,0.55)";
+      ctx.shadowBlur = 12;
+      ctx.fillText(state.sheikhName, cx, sealY + 95);
+
+      // Lesson Line (28px)
+      ctx.fillStyle = th.accent;
+      ctx.font = "600 28px 'IBM Plex Sans Arabic', sans-serif";
+      ctx.fillText(state.lessonLine, cx, sealY + 140);
+      ctx.restore();
+    }
+
+    function drawTitleScreen(th) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.direction = "rtl";
+
+      // Fit Line 1 (White)
+      const f1 = fitFontSize(state.title1, 138, 900, "Lalezar");
+      ctx.font = `400 ${f1}px 'Lalezar', sans-serif`;
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(state.title1, CW / 2, OPTICAL_Y - 75);
+
+      // Fit Line 2 (Accent Gold)
+      const f2 = fitFontSize(state.title2, 146, 900, "Lalezar");
+      ctx.font = `400 ${f2}px 'Lalezar', sans-serif`;
+      ctx.fillStyle = th.accent;
+      ctx.fillText(state.title2, CW / 2, OPTICAL_Y + 80);
+
+      ctx.restore();
+    }
+
+    function fitFontSize(text, maxPx, maxWidth, fontFamily, weight = "400") {
+      let size = maxPx;
+      while (size > 54) {
+        ctx.font = `${weight} ${size}px '${fontFamily}', sans-serif`;
+        if (ctx.measureText(text).width <= maxWidth) return size;
+        size -= 4;
+      }
+      return size;
+    }
+
+    function drawCaptionPhrase(seg, t, th) {
+      const words = seg.words || [];
+      if (!words.length) return;
+
+      ctx.save();
+      ctx.direction = "rtl";
+      ctx.textBaseline = "middle";
+
+      // Choose auto-fit font size (82px - 122px) across max 2 lines
+      let fontSize = 112;
+      let lines = [];
+      const maxWidth = 850;
+
+      while (fontSize >= 82) {
+        ctx.font = `700 ${fontSize}px 'IBM Plex Sans Arabic', sans-serif`;
+        lines = wrapWordsIntoLines(words, maxWidth, fontSize);
+        if (lines.length <= 2) break;
+        fontSize -= 4;
+      }
+
+      const lineHeight = fontSize * 1.48;
+      const startY = OPTICAL_Y - ((lines.length - 1) * lineHeight) / 2;
+
+      lines.forEach((line, li) => {
+        const y = startY + li * lineHeight;
+        const spaceW = fontSize * 0.28;
+        const widths = line.map(w => ctx.measureText(w.text).width);
+        const totalLineW = widths.reduce((a, b) => a + b, 0) + spaceW * (line.length - 1);
+
+        // RTL: start from right edge of centered block
+        let curX = CW / 2 + totalLineW / 2;
+        ctx.textAlign = "right";
+
+        line.forEach((w, wi) => {
+          const isCurrent = t >= w.t0 && t < w.t1;
+          const isPast = t >= w.t1;
+
+          let color = "rgba(255,255,255,0.42)"; // upcoming
+          let scale = 1;
+          if (isCurrent) {
+            color = w.colorType === "red" ? th.red : th.accent;
+            scale = 1.05;
+          } else if (isPast) {
+            color = w.colorType === "red" ? th.red : w.colorType === "accent" ? th.accent : "#ffffff";
+          }
+
+          ctx.save();
+          const wx = curX - widths[wi] / 2;
+          ctx.translate(wx, y);
+          ctx.scale(scale, scale);
+          ctx.shadowColor = "rgba(0,0,0,0.6)";
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 6;
+          ctx.fillStyle = color;
+          ctx.textAlign = "center";
+          ctx.fillText(w.text, 0, 0);
+          ctx.restore();
+
+          curX -= (widths[wi] + spaceW);
+        });
+      });
+
+      ctx.restore();
+    }
+
+    function wrapWordsIntoLines(words, maxWidth, fontSize) {
+      const spaceW = fontSize * 0.28;
+      const lines = [];
+      let cur = [];
+      let curW = 0;
+
+      for (const w of words) {
+        const ww = ctx.measureText(w.text).width;
+        if (cur.length > 0 && curW + spaceW + ww > maxWidth) {
+          lines.push(cur);
+          cur = [w];
+          curW = ww;
+        } else {
+          cur.push(w);
+          curW += (cur.length > 1 ? spaceW : 0) + ww;
+        }
+      }
+      if (cur.length) lines.push(cur);
+      return lines;
+    }
+
+    function drawBookPage(seg, t, th) {
+      // Solid slide-in and slide-out (never transparent ghost over text)
+      const enterDur = 0.28;
+      const exitDur = 0.25;
+      let slideOffset = 0;
+
+      if (t < seg.t0 + enterDur) {
+        const p = (t - seg.t0) / enterDur;
+        const ease = 1 - Math.pow(1 - p, 3);
+        slideOffset = (1 - ease) * 1250;
+      } else if (t > seg.t1 - exitDur) {
+        const p = (t - (seg.t1 - exitDur)) / exitDur;
+        const ease = p * p;
+        slideOffset = ease * 1250;
+      }
+
+      const cardW = 884;
+      const cardH = 560;
+      const headerH = 82;
+      const cx = CW / 2;
+      const cy = OPTICAL_Y + 25 + slideOffset;
+      const rad = (seg.tilt || -1) * Math.PI / 180;
+
+      // Speaker Line above sheet
+      ctx.save();
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.font = "700 40px 'IBM Plex Sans Arabic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,0.5)";
+      ctx.shadowBlur = 12;
+      ctx.fillText(seg.who, cx, OPTICAL_Y - 315 + slideOffset * 0.4);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rad);
+
+      // Backing solid sheet beneath
+      ctx.save();
+      ctx.translate(16, 18);
+      ctx.fillStyle = "#e6dcc7";
+      roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 24);
+      ctx.fill();
+      ctx.restore();
+
+      // Main Cream Sheet (#f8f1e1)
+      ctx.shadowColor = "rgba(0,0,0,0.55)";
+      ctx.shadowBlur = 35;
+      ctx.shadowOffsetY = 18;
+      ctx.fillStyle = "#f8f1e1";
+      roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 24);
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+
+      // Brown Header (#5a3e2b)
+      ctx.save();
+      roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 24);
+      ctx.clip();
+      ctx.fillStyle = "#5a3e2b";
+      ctx.fillRect(-cardW / 2, -cardH / 2, cardW, headerH);
+      ctx.restore();
+
+      // Header text (book name & page/chapter)
+      ctx.fillStyle = "#f8f1e1";
+      ctx.font = "700 32px 'IBM Plex Sans Arabic', sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(seg.book, cardW / 2 - 36, -cardH / 2 + headerH / 2);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = th.accent;
+      ctx.font = "600 26px 'IBM Plex Sans Arabic', sans-serif";
+      ctx.fillText(seg.page, -cardW / 2 + 36, -cardH / 2 + headerH / 2);
+
+      // Parse text with [[...]] highlight span
+      const m = seg.text.match(/^(.*)\[\[(.*)\]\](.*)$/);
+      const beforeTxt = m ? m[1] : seg.text;
+      const hlTxt = m ? m[2] : "";
+      const afterTxt = m ? m[3] : "";
+
+      const fullWords = [];
+      beforeTxt.split(/\s+/).filter(Boolean).forEach(w => fullWords.push({ text: w, hl: false }));
+      hlTxt.split(/\s+/).filter(Boolean).forEach(w => fullWords.push({ text: w, hl: true }));
+      afterTxt.split(/\s+/).filter(Boolean).forEach(w => fullWords.push({ text: w, hl: false }));
+
+      // Highlight progress (0 -> 1)
+      const hlProg = Math.max(0, Math.min(1, (t - seg.hlStart) / Math.max(0.1, seg.hlEnd - seg.hlStart)));
+
+      ctx.font = "700 46px 'Amiri', serif";
+      const bodyMaxW = cardW - 96;
+      const lineH = 84;
+      const lines = wrapWordsIntoLines(fullWords, bodyMaxW, 46);
+      const startY = -cardH / 2 + headerH + 115;
+
+      // Count total highlighted words for progressive sweep
+      const totalHl = fullWords.filter(w => w.hl).length || 1;
+      let hlSeen = 0;
+
+      lines.forEach((line, li) => {
+        const y = startY + li * lineH;
+        const spaceW = 14;
+        const widths = line.map(w => ctx.measureText(w.text).width);
+        const totalLineW = widths.reduce((a, b) => a + b, 0) + spaceW * (line.length - 1);
+        let curX = totalLineW / 2;
+
+        // First draw amber highlighter bars behind words
+        line.forEach((w, wi) => {
+          const wWidth = widths[wi];
+          if (w.hl) {
+            hlSeen++;
+            const wordThreshold = (hlSeen - 1) / totalHl;
+            const localFill = Math.max(0, Math.min(1, (hlProg - wordThreshold) * totalHl));
+            if (localFill > 0) {
+              ctx.fillStyle = "rgba(245, 185, 99, 0.45)";
+              const padX = 6;
+              const barW = (wWidth + padX * 2) * localFill;
+              roundRect(ctx, curX + padX - barW, y - 30, barW, 56, 8);
+              ctx.fill();
+            }
+          }
+          curX -= (wWidth + spaceW);
+        });
+
+        // Draw crisp Amiri text
+        curX = totalLineW / 2;
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#221a14";
+        line.forEach((w, wi) => {
+          ctx.fillText(w.text, curX, y);
+          curX -= (widths[wi] + spaceW);
+        });
+      });
+
+      ctx.restore();
+    }
+
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    // =========================================================================
+    //  EXPORT ENGINE (MediaRecorder + Web Audio Merge -> Short_AbiHanifa_252.webm)
+    // =========================================================================
+    async function startExport() {
+      if (state.isExporting) return;
+      state.isPlaying = false;
+      state.isExporting = true;
+
+      document.getElementById("recBadge").classList.remove("hidden");
+      document.getElementById("exportCard").classList.remove("hidden");
+      document.getElementById("exportBtnTop").disabled = true;
+      document.getElementById("exportBtnMain").disabled = true;
+      showToast("جارٍ تسجيل الفيديو النهائي بالصوت والصورة... لا تغلق الصفحة.");
+
+      try {
+        const canvasStream = canvas.captureStream(FPS);
+        const tracks = [...canvasStream.getVideoTracks()];
+
+        // Attach audio track if user uploaded audio
+        if (state.hasAudio && audioEl.src) {
+          if (!state.audioCtx) {
+            state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            state.mediaSource = state.audioCtx.createMediaElementSource(audioEl);
+            state.audioDest = state.audioCtx.createMediaStreamDestination();
+            state.mediaSource.connect(state.audioDest);
+            state.mediaSource.connect(state.audioCtx.destination);
+          }
+          if (state.audioCtx.state === "suspended") await state.audioCtx.resume();
+          const aTracks = state.audioDest.stream.getAudioTracks();
+          if (aTracks.length) tracks.push(aTracks[0]);
+
+          audioEl.playbackRate = state.speed;
+          audioEl.currentTime = state.trimStart;
+          await audioEl.play().catch(() => {});
+        }
+
+        const combined = new MediaStream(tracks);
+        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+          ? "video/webm;codecs=vp9,opus"
+          : "video/webm";
+        const recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 6000000 });
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "Short_AbiHanifa_252.webm";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          state.isExporting = false;
+          if (state.hasAudio) audioEl.pause();
+          document.getElementById("recBadge").classList.add("hidden");
+          document.getElementById("exportCard").classList.add("hidden");
+          document.getElementById("exportBtnTop").disabled = false;
+          document.getElementById("exportBtnMain").disabled = false;
+          showToast("اكتمل التصدير! تم تنزيل الملف Short_AbiHanifa_252.webm بنجاح.");
+        };
+
+        recorder.start(200);
+        const startTs = performance.now();
+
+        function exportStep(now) {
+          if (!state.isExporting) return;
+          const elapsed = ((now - startTs) / 1000) * state.speed;
+          state.t = Math.min(DURATION, elapsed);
+          renderFrame(state.t);
+
+          const pct = Math.min(100, Math.round((state.t / DURATION) * 100));
+          document.getElementById("exportPct").textContent = `${pct}%`;
+          document.getElementById("exportProgressBar").style.width = `${pct}%`;
+          scrubber.value = state.t;
+          document.getElementById("curTimeLabel").textContent = fmtTime(state.t);
+
+          if (state.t < DURATION) {
+            requestAnimationFrame(exportStep);
+          } else {
+            recorder.stop();
+          }
+        }
+        requestAnimationFrame(exportStep);
+      } catch (err) {
+        state.isExporting = false;
+        document.getElementById("recBadge").classList.add("hidden");
+        document.getElementById("exportCard").classList.add("hidden");
+        document.getElementById("exportBtnTop").disabled = false;
+        document.getElementById("exportBtnMain").disabled = false;
+        showToast("تعذّر التصدير في هذا المتصفح. جرّب فتح الصفحة في Chrome.");
+      }
+    }
+
+    // Boot
+    window.addEventListener("load", () => {
+      updateTrim();
+      buildThemeGrid();
+      buildTimelineZones();
+      buildSegmentsList();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderFrame(0));
+      } else {
+        renderFrame(0);
+      }
+    });
+  </script>
+</body>
+</html>
