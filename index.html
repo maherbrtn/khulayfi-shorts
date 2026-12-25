@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Khulayfi Shorts Studio — شرح المغني (٢٥٢)</title>
+  <title>Alkulify Shorts &amp; Video</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Lalezar, IBM Plex Sans Arabic, Amiri -->
@@ -39,10 +39,18 @@
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(245, 185, 99, 0.2);
       background: #150a1a;
       position: relative;
+      transition: aspect-ratio 0.25s ease, max-width 0.25s ease;
+    }
+    .phone-frame.landscape {
+      aspect-ratio: 16 / 9;
+      max-width: 100%;
     }
     @media (min-width: 1024px) {
       .phone-frame {
         max-width: 420px;
+      }
+      .phone-frame.landscape {
+        max-width: 560px;
       }
     }
     canvas#reelCanvas {
@@ -71,17 +79,30 @@
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-full border border-[#f5b963]/60 bg-[#26112e] flex items-center justify-center text-[#f5b963] font-bold text-lg shadow-inner" style="font-family: 'Amiri', serif;">خ</div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Khulayfi Shorts Studio</h1>
-          <p class="text-[11px] sm:text-xs text-[#f5b963]/80">إخراج وتصدير مقاطع Reels / Shorts (1080×1920)</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Alkulify Shorts &amp; Video</h1>
+          <p id="headerSub" class="text-[11px] sm:text-xs text-[#f5b963]/80">إخراج وتصدير مقاطع Shorts (1080×1920)</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs bg-[#26112e] border border-white/10 text-white/80">
-          خاتمة اللعان (٣) — الدقيقة ١٤
-        </span>
-        <button id="exportBtnTop" onclick="startExport()" class="px-4 py-2 rounded-xl bg-gradient-to-l from-[#f5b963] to-[#d99136] text-[#1a0d1f] font-bold text-xs sm:text-sm shadow-lg hover:brightness-110 active:scale-95 transition flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+        <!-- Format Switcher: Short (9:16) / YouTube (16:9) -->
+        <div class="flex items-center bg-black/40 border border-white/15 rounded-xl p-0.5 text-[11px] sm:text-xs font-bold">
+          <button id="fmtShortBtn" onclick="setVideoFormat('short')" class="px-2.5 py-1.5 rounded-lg bg-[#f5b963] text-[#1a0d1f] transition">Short 9:16</button>
+          <button id="fmtYtBtn" onclick="setVideoFormat('youtube')" class="px-2.5 py-1.5 rounded-lg text-white/75 hover:text-white transition">YouTube 16:9</button>
+        </div>
+        <!-- Universal JSON Import / Export (Gemini / Claude compatible) -->
+        <label class="cursor-pointer px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition" title="فتح ملف مشروع (.json) من Gemini أو Claude">
+          <span>فتح .json</span>
+          <input id="projectJsonInput" type="file" accept=".json,application/json" class="hidden">
+        </label>
+        <button onclick="exportProjectJson()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#f5b963] text-xs font-bold transition" title="حفظ المشروع بصيغة .json لمشاركته أو التعديل عليه">
+          حفظ .json
+        </button>
+        <button onclick="resetProject()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
+          جديد
+        </button>
+        <button id="exportBtnTop" onclick="startExport()" class="px-3.5 py-2 rounded-xl bg-gradient-to-l from-[#f5b963] to-[#d99136] text-[#1a0d1f] font-bold text-xs sm:text-sm shadow-lg hover:brightness-110 active:scale-95 transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
-          <span>تصدير WebM</span>
+          <span>تصدير</span>
         </button>
       </div>
     </div>
@@ -260,7 +281,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
               <label class="text-xs text-white/70">سطر اسم الدرس ورقمه</label>
-              <input id="lessonLineInput" type="text" value="شرح المغني — الدرس (٢٥٢)" oninput="syncTextInputs()" class="w-full bg-[#120917] border border-white/15 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#f5b963]">
+              <input id="lessonLineInput" type="text" placeholder="مثال: شرح المغني — الدرس (٢٥٢)" oninput="syncTextInputs()" class="w-full bg-[#120917] border border-white/15 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#f5b963]">
             </div>
             <div class="space-y-1">
               <label class="text-xs text-white/70">اسم الشيخ</label>
@@ -271,19 +292,19 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
               <label class="text-xs text-white/70">العنوان — السطر الأول (أبيض)</label>
-              <input id="titleLine1Input" type="text" value="فرعٌ لأبي حنيفة" oninput="syncTextInputs()" class="w-full bg-[#120917] border border-white/15 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#f5b963]">
+              <input id="titleLine1Input" type="text" placeholder="اكتب السطر الأول من الموضوع..." oninput="syncTextInputs()" class="w-full bg-[#120917] border border-white/15 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#f5b963]">
             </div>
             <div class="space-y-1">
               <label class="text-xs text-white/70">العنوان — السطر الثاني (ذهبي)</label>
-              <input id="titleLine2Input" type="text" value="استغلّه الملاحدة!" oninput="syncTextInputs()" class="w-full bg-[#120917] border border-white/15 rounded-xl px-3 py-2 text-sm text-[#f5b963] outline-none focus:border-[#f5b963]">
+              <input id="titleLine2Input" type="text" placeholder="اكتب السطر الثاني من الموضوع..." oninput="syncTextInputs()" class="w-full bg-[#120917] border border-white/15 rounded-xl px-3 py-2 text-sm text-[#f5b963] outline-none focus:border-[#f5b963]">
             </div>
           </div>
 
           <!-- Jump to Segments Table -->
           <div class="space-y-2 pt-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white/80">الفقرات والصفحات المحقونة (اضغط للانتقال الفوري)</span>
-              <span class="text-[11px] text-white/50">18 فقرة (0–68 ث)</span>
+              <span class="text-xs font-bold text-white/80">الفقرات والصفحات</span>
+              <span id="segmentsCountLabel" class="text-[11px] text-white/50">0 فقرة</span>
             </div>
             <div id="segmentsList" class="max-h-64 overflow-y-auto space-y-1.5 pl-1"></div>
           </div>
@@ -293,14 +314,16 @@
       <!-- Big Primary Export CTA for Mobile -->
       <button id="exportBtnMain" onclick="startExport()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-[#f5b963] to-[#d99136] text-[#1a0d1f] font-bold text-base shadow-xl hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
-        <span>تصدير الفيديو النهائي (WebM 1080×1920)</span>
+        <span id="exportBtnMainText">تصدير الفيديو النهائي (WebM 1080×1920)</span>
       </button>
 
     </section>
   </main>
 
-  <footer class="max-w-7xl w-full mx-auto px-4 py-4 text-center text-[11px] text-white/40">
-    تصميم ذاتي العمل داخل المتصفح — قاعدة العنصر الواحد على الشاشة (عنوان / ترجمة / نقولات كتب)
+  <footer class="max-w-7xl w-full mx-auto px-4 py-5 text-center text-xs text-white/50 border-t border-white/5 mt-4">
+    <span class="font-bold text-[#f5b963]/90">Alkulify Shorts &amp; Video</span>
+    <span class="mx-2">—</span>
+    <span>يعمل محليًا داخل المتصفح • يدعم استيراد وتصدير مشاريع JSON (Gemini / Claude)</span>
   </footer>
 
   <!-- Hidden HTML Audio Element -->
@@ -308,17 +331,17 @@
 
   <script>
     // =========================================================================
-    //  KHULAYFI SHORTS STUDIO — DATA & APPROVED DESIGN CONSTANTS
+    //  ALKULIFY SHORTS & VIDEO — DATA & APPROVED DESIGN CONSTANTS
     // =========================================================================
-    const CW = 1080;
-    const CH = 1920;
+    let CW = 1080;
+    let CH = 1920;
     const FPS = 30;
-    const OPTICAL_Y = 850;
-    const DURATION = 68.0; // relative seconds of the clip
+    let OPTICAL_Y = 850;
+    let DURATION = 30.0; // relative seconds of the clip (auto-updated when audio is uploaded)
 
     const TITLE_PRESETS = [
-      { l1: "فرعٌ لأبي حنيفة", l2: "استغلّه الملاحدة!" },
-      { l1: "غاب زوجها ثم عاد", l2: "لمن يكون الأولاد؟" }
+      { l1: "", l2: "" },
+      { l1: "", l2: "" }
     ];
 
     const THEMES = {
@@ -390,41 +413,9 @@
       }
     };
 
-    // Pre-loaded structured timeline (Strictly "One thing on screen at a time")
-    // Markup: *word = accent gold, !word = defect/opponent red
-    const SEGMENTS = [
-      { id: 1, type: "title", t0: 0.0, t1: 1.3 },
-      { id: 2, type: "caption", t0: 1.4, t1: 5.0, text: "فإن غاب عن *زوجته *سنين" },
-      { id: 3, type: "caption", t0: 5.0, t1: 8.5, text: "فبلغتها وفاته *فاعتدت وتزوجت" },
-      { id: 4, type: "caption", t0: 8.5, t1: 12.0, text: "وأولدها الثاني *أولادًا" },
-      { id: 5, type: "caption", t0: 12.0, t1: 15.5, text: "ثم قدم *الأول !فسخ نكاح الثاني" },
-      { id: 6, type: "caption", t0: 15.5, t1: 19.0, text: "والأولاد *للثاني لأنهم على فراشه" },
-      { id: 7, type: "caption", t0: 19.0, t1: 23.0, text: "هذه مسألة من !أغرب المسائل" },
-      {
-        id: 8, type: "book", t0: 23.0, t1: 27.0,
-        hlStart: 24.1, hlEnd: 26.6, tilt: -1.15,
-        who: "ابن قدامة رحمه الله",
-        book: "المغني لابن قدامة",
-        page: "كتاب اللعان",
-        text: "روي ذلك عن علي وهو قول الثوري ومالك والشافعي... [[إلا أبا حنيفة قال: الولد للأول لأنه صاحب الفراش]]."
-      },
-      { id: 9, type: "caption", t0: 27.0, t1: 31.0, text: "هذه المسألة أخذها !الملاحدة" },
-      { id: 10, type: "caption", t0: 31.0, t1: 34.5, text: "!والطاعنون في السنة" },
-      { id: 11, type: "caption", t0: 34.5, t1: 38.5, text: "وقالوا: انظروا ما يقول *أبو *حنيفة" },
-      { id: 12, type: "caption", t0: 38.5, t1: 43.0, text: "وهذا قول *أبي *حنيفة وحده" },
-      { id: 13, type: "caption", t0: 43.0, t1: 47.0, text: "وقد *خالفه كل الناس" },
-      {
-        id: 14, type: "book", t0: 47.0, t1: 51.5,
-        hlStart: 48.2, hlEnd: 51.0, tilt: 1.15,
-        who: "صاحب مجمع الضمانات",
-        book: "مجمع الضمانات",
-        page: "فقه الحنفية",
-        text: "ذكر صاحب مجمع الضمانات من الحنفية [[أن أبا حنيفة تراجع عن هذا القول]]."
-      },
-      { id: 15, type: "caption", t0: 51.5, t1: 56.0, text: "وحتى *الحنفية الآن ما يقولون به" },
-      { id: 16, type: "caption", t0: 56.0, t1: 60.0, text: "فكيف يُحتج على !أهل !السنة" },
-      { id: 17, type: "caption", t0: 60.0, t1: 64.0, text: "بقولٍ !غريب !تُرجع عنه؟" },
-      { id: 18, type: "caption", t0: 64.0, t1: 68.0, text: "والحمد لله الذي عافانا" }
+    // Empty timeline by default — ready for user audio & topic (or .json import)
+    let SEGMENTS = [
+      { id: 1, type: "title", t0: 0.0, t1: 1.5 }
     ];
 
     // Pre-process caption word timings weighted by character length
@@ -461,18 +452,19 @@
       isPlaying: false,
       isExporting: false,
       speed: 1.0,
-      trimStart: 830.0,
-      trimEnd: 925.0,
+      trimStart: 0.0,
+      trimEnd: 30.0,
       hasAudio: false,
+      format: "short", // "short" (9:16) | "youtube" (16:9)
       themeKey: "petrol_amber",
       pattern: "arches",
       harmonizeLogo: false,
       logoZoom: 1.12,
       logoImg: null,
       sheikhName: "الشيخ عبد الله بن فهد الخليفي",
-      lessonLine: "شرح المغني — الدرس (٢٥٢)",
-      title1: TITLE_PRESETS[0].l1,
-      title2: TITLE_PRESETS[0].l2,
+      lessonLine: "",
+      title1: "",
+      title2: "",
       lastFrameTs: 0,
       audioCtx: null,
       mediaSource: null,
@@ -593,6 +585,8 @@
 
     function buildSegmentsList() {
       const list = document.getElementById("segmentsList");
+      const cnt = document.getElementById("segmentsCountLabel");
+      if (cnt) cnt.textContent = `${SEGMENTS.length} فقرة`;
       list.innerHTML = "";
       SEGMENTS.forEach(seg => {
         const btn = document.createElement("button");
@@ -604,7 +598,7 @@
           ? `<span class="px-2 py-0.5 rounded bg-amber-100/20 text-amber-200 font-bold">نقل كتاب</span>`
           : `<span class="px-2 py-0.5 rounded bg-white/10 text-white/70">ترجمة</span>`;
         const label = seg.type === "title"
-          ? `${state.title1} — ${state.title2}`
+          ? ((state.title1 || state.title2) ? `${state.title1} — ${state.title2}` : "اكتب العنوان في الأعلى")
           : seg.type === "book"
           ? `${seg.book}`
           : seg.text.replace(/[*!]/g, "");
@@ -612,6 +606,152 @@
         list.appendChild(btn);
       });
     }
+
+    function resetProject() {
+      state.t = 0;
+      state.isPlaying = false;
+      state.trimStart = 0;
+      state.trimEnd = 30;
+      DURATION = 30;
+      state.lessonLine = "";
+      state.title1 = "";
+      state.title2 = "";
+      SEGMENTS = [{ id: 1, type: "title", t0: 0.0, t1: 1.5 }];
+      document.getElementById("trimStart").value = 0;
+      document.getElementById("trimEnd").value = 30;
+      document.getElementById("lessonLineInput").value = "";
+      document.getElementById("titleLine1Input").value = "";
+      document.getElementById("titleLine2Input").value = "";
+      document.getElementById("scrubber").max = DURATION;
+      document.getElementById("durTimeLabel").textContent = fmtTime(DURATION);
+      updateTrim();
+      buildTimelineZones();
+      buildSegmentsList();
+      renderFrame(0);
+      showToast("تم مسح المشروع. ارفع ملف الصوت واكتب العنوان أو افتح ملف .json.");
+    }
+
+    // Format Switcher: Short (1080x1920) <-> YouTube (1920x1080)
+    function setVideoFormat(fmt) {
+      state.format = fmt === "youtube" ? "youtube" : "short";
+      const isYt = state.format === "youtube";
+      CW = isYt ? 1920 : 1080;
+      CH = isYt ? 1080 : 1920;
+      OPTICAL_Y = isYt ? 610 : 850;
+      canvas.width = CW;
+      canvas.height = CH;
+
+      const wrapper = document.getElementById("frameWrapper");
+      if (wrapper) wrapper.classList.toggle("landscape", isYt);
+
+      const sBtn = document.getElementById("fmtShortBtn");
+      const yBtn = document.getElementById("fmtYtBtn");
+      if (sBtn && yBtn) {
+        sBtn.className = isYt
+          ? "px-2.5 py-1.5 rounded-lg text-white/75 hover:text-white transition"
+          : "px-2.5 py-1.5 rounded-lg bg-[#f5b963] text-[#1a0d1f] transition";
+        yBtn.className = isYt
+          ? "px-2.5 py-1.5 rounded-lg bg-[#f5b963] text-[#1a0d1f] transition"
+          : "px-2.5 py-1.5 rounded-lg text-white/75 hover:text-white transition";
+      }
+
+      const sub = document.getElementById("headerSub");
+      if (sub) sub.textContent = isYt
+        ? "إخراج وتصدير فيديوهات YouTube (1920×1080)"
+        : "إخراج وتصدير مقاطع Shorts (1080×1920)";
+
+      const cta = document.getElementById("exportBtnMainText");
+      if (cta) cta.textContent = isYt
+        ? "تصدير الفيديو النهائي (WebM 1920×1080)"
+        : "تصدير الفيديو النهائي (WebM 1080×1920)";
+
+      renderFrame(state.t);
+    }
+
+    // Export Project JSON (Universal format for Gemini, Claude & collaborators)
+    function exportProjectJson() {
+      const payload = {
+        app: "Alkulify Shorts & Video",
+        version: 1,
+        format: state.format,
+        themeKey: state.themeKey,
+        sheikhName: state.sheikhName,
+        lessonLine: state.lessonLine,
+        title1: state.title1,
+        title2: state.title2,
+        trimStart: state.trimStart,
+        trimEnd: state.trimEnd,
+        speed: state.speed,
+        segments: SEGMENTS.map(s => {
+          const { words, ...rest } = s;
+          return rest;
+        })
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const safeName = (state.title1 || "alkulify_project").replace(/[^\u0600-\u06FFa-zA-Z0-9_-]/g, "_").slice(0, 32);
+      a.download = `${safeName}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("تم حفظ المشروع بصيغة JSON — يمكنك مشاركته أو تعديله مع Gemini أو Claude.");
+    }
+
+    // Import Project JSON (from Gemini, Claude, or another team member)
+    document.getElementById("projectJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.format) setVideoFormat(data.format);
+          if (data.themeKey && THEMES[data.themeKey]) changeTheme(data.themeKey);
+          if (typeof data.sheikhName === "string") {
+            state.sheikhName = data.sheikhName;
+            document.getElementById("sheikhNameInput").value = data.sheikhName;
+          }
+          if (typeof data.lessonLine === "string") {
+            state.lessonLine = data.lessonLine;
+            document.getElementById("lessonLineInput").value = data.lessonLine;
+          }
+          if (typeof data.title1 === "string") {
+            state.title1 = data.title1;
+            document.getElementById("titleLine1Input").value = data.title1;
+          }
+          if (typeof data.title2 === "string") {
+            state.title2 = data.title2;
+            document.getElementById("titleLine2Input").value = data.title2;
+          }
+          if (typeof data.trimStart === "number") {
+            document.getElementById("trimStart").value = data.trimStart;
+          }
+          if (typeof data.trimEnd === "number") {
+            document.getElementById("trimEnd").value = data.trimEnd;
+          }
+          if (typeof data.speed === "number") {
+            state.speed = data.speed;
+            document.getElementById("speedSelect").value = data.speed.toFixed(2);
+          }
+          if (Array.isArray(data.segments) && data.segments.length > 0) {
+            SEGMENTS = data.segments.map((s, idx) => ({ id: s.id ?? idx + 1, ...s }));
+            SEGMENTS.filter(s => s.type === "caption" && s.text).forEach(parseCaptionWords);
+          }
+          updateTrim();
+          buildTimelineZones();
+          buildSegmentsList();
+          seekTo(0);
+          showToast(`تم فتح المشروع بنجاح (${SEGMENTS.length} فقرة). ارفع الصوت واضغط تصدير.`);
+        } catch (err) {
+          showToast("تعذّر قراءة ملف JSON. تأكد من أنه ملف مشروع صحيح.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
 
     // Audio Upload
     document.getElementById("audioInput").addEventListener("change", (e) => {
@@ -624,16 +764,29 @@
       document.getElementById("audioFileName").textContent = `تم تحميل: ${file.name}`;
       document.getElementById("audioMetaInfo").classList.remove("hidden");
       audioEl.addEventListener("loadedmetadata", () => {
-        document.getElementById("audioTotalDur").textContent = `المدة الكلية: ${fmtTime(audioEl.duration)}`;
-        showToast("تم ربط ملف الصوت بنجاح. تأكد من وقت البداية والنهاية ثم اضغط تشغيل.");
+        const dur = audioEl.duration || 30;
+        DURATION = dur;
+        state.trimStart = 0;
+        state.trimEnd = dur;
+        document.getElementById("trimStart").value = 0;
+        document.getElementById("trimEnd").value = dur.toFixed(1);
+        document.getElementById("scrubber").max = dur;
+        document.getElementById("durTimeLabel").textContent = fmtTime(dur);
+        document.getElementById("audioTotalDur").textContent = `المدة الكلية: ${fmtTime(dur)}`;
+        updateTrim();
+        buildTimelineZones();
+        showToast("تم ربط ملف الصوت بنجاح. اكتب الموضوع/العنوان ثم اضغط تشغيل أو تصدير.");
       }, { once: true });
     });
 
     function updateTrim() {
       const s = parseFloat(document.getElementById("trimStart").value) || 0;
-      const e = parseFloat(document.getElementById("trimEnd").value) || s + 68;
+      const e = parseFloat(document.getElementById("trimEnd").value) || s + 30;
       state.trimStart = Math.max(0, s);
       state.trimEnd = Math.max(state.trimStart + 1, e);
+      DURATION = Math.max(1, state.trimEnd - state.trimStart);
+      document.getElementById("scrubber").max = DURATION;
+      document.getElementById("durTimeLabel").textContent = fmtTime(DURATION);
       document.getElementById("trimStartMMSS").textContent = fmtTime(state.trimStart);
       document.getElementById("trimEndMMSS").textContent = fmtTime(state.trimEnd);
     }
@@ -1353,6 +1506,10 @@
 
     // Boot
     window.addEventListener("load", () => {
+      document.getElementById("trimStart").value = 0;
+      document.getElementById("trimEnd").value = 30;
+      document.getElementById("scrubber").max = DURATION;
+      document.getElementById("durTimeLabel").textContent = fmtTime(DURATION);
       updateTrim();
       buildThemeGrid();
       buildTimelineZones();
